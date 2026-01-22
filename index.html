@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>OpenStreetMap + Areas GeoJSON</title>
+
+    <!-- Leaflet CSS -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+        }
+        #map {
+            width: 100vw;
+            height: 100vh;
+        }
+        .area-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: #2c3e50;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            pointer-events: none;
+            text-align: center;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+        .area-tinh {
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .area-xa {
+            font-size: 9px;
+            font-weight: 500;
+        }
+
+        .arrow-marker div {
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 16px solid #e74c3c;
+        }
+        
+        #annotation-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 300px;
+            background: white;
+            padding: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,.2);
+            z-index: 1000;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div id="map"></div>
+<div id="annotation-panel" class="hidden"></div>
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<!-- JS của bạn -->
+<script src="js/map.js"></script>
+
+</body>
+</html>

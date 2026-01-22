@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VN Map - Google Maps + GeoJSON</title>
+    <style>
+      :root {
+        --bg: #0b1220;
+        --panel: rgba(255, 255, 255, 0.08);
+        --panel2: rgba(255, 255, 255, 0.12);
+        --text: rgba(255, 255, 255, 0.92);
+        --muted: rgba(255, 255, 255, 0.7);
+        --border: rgba(255, 255, 255, 0.14);
+        --primary: #6aa9ff;
+        --danger: #ff6a7a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        background: radial-gradient(1200px 600px at 20% 10%, #16284d 0%, transparent 60%),
+          radial-gradient(900px 500px at 80% 20%, #1b3a3a 0%, transparent 55%),
+          var(--bg);
+        color: var(--text);
+      }
+      .layout {
+        height: 100%;
+        display: grid;
+        grid-template-columns: 420px 1fr;
+      }
+      @media (max-width: 980px) {
+        .layout {
+          grid-template-columns: 1fr;
+          grid-template-rows: 430px 1fr;
+        }
+      }
+      .sidebar {
+        padding: 16px;
+        border-right: 1px solid var(--border);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 65%);
+        overflow: auto;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      }
+      h1 {
+        font-size: 18px;
+        margin: 0 0 10px;
+        letter-spacing: 0.2px;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 12.5px;
+        line-height: 1.35;
+      }
+      label {
+        display: block;
+        font-size: 12.5px;
+        color: var(--muted);
+        margin: 12px 0 6px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 210px;
+        resize: vertical;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: rgba(0, 0, 0, 0.25);
+        color: var(--text);
+        padding: 10px 12px;
+        outline: none;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        font-size: 12.5px;
+        line-height: 1.35;
+      }
+      textarea:focus {
+        border-color: rgba(106, 169, 255, 0.6);
+        box-shadow: 0 0 0 3px rgba(106, 169, 255, 0.2);
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-top: 12px;
+      }
+      button {
+        cursor: pointer;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text);
+        padding: 10px 12px;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+      }
+      button:hover {
+        background: rgba(255, 255, 255, 0.12);
+      }
+      button.primary {
+        border-color: rgba(106, 169, 255, 0.55);
+        background: rgba(106, 169, 255, 0.18);
+      }
+      button.danger {
+        border-color: rgba(255, 106, 122, 0.55);
+        background: rgba(255, 106, 122, 0.18);
+      }
+      input[type="file"] {
+        width: 100%;
+        padding: 10px;
+        border-radius: 12px;
+        border: 1px dashed var(--border);
+        background: rgba(0, 0, 0, 0.2);
+        color: var(--muted);
+      }
+      .status {
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: rgba(0, 0, 0, 0.18);
+        font-size: 12.5px;
+        line-height: 1.35;
+      }
+      .status.ok {
+        border-color: rgba(106, 255, 179, 0.35);
+      }
+      .status.err {
+        border-color: rgba(255, 106, 122, 0.55);
+      }
+      .mapWrap {
+        height: 100%;
+        position: relative;
+      }
+      #map {
+        height: 100%;
+        width: 100%;
+      }
+      .hint {
+        position: absolute;
+        left: 12px;
+        bottom: 12px;
+        background: rgba(0, 0, 0, 0.45);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        padding: 10px 12px;
+        border-radius: 12px;
+        font-size: 12.5px;
+        color: rgba(255, 255, 255, 0.85);
+        max-width: 520px;
+        backdrop-filter: blur(6px);
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="card">
+          <h1>Google Maps + Custom GeoJSON</h1>
+          <div class="muted">
+            Load your GeoJSON as <code>Feature</code> or <code>FeatureCollection</code>.
+            Click a feature on the map to see its properties.
+            <br />
+            <br />
+            <strong>Important:</strong> add your Google Maps API key in the script tag near the bottom.
+          </div>
+
+          <label for="file">GeoJSON file</label>
+          <input id="file" type="file" accept=".json,.geojson,application/geo+json,application/json" />
+
+          <label for="geojson">Or paste GeoJSON</label>
+          <textarea id="geojson" spellcheck="false"></textarea>
+
+          <div class="row">
+            <button id="loadBtn" class="primary" type="button">Load on map</button>
+            <button id="sampleBtn" type="button">Insert sample</button>
+            <button id="clearBtn" class="danger" type="button">Clear map</button>
+          </div>
+
+          <div id="status" class="status">Waiting for GeoJSON…</div>
+        </div>
+      </aside>
+
+      <main class="mapWrap">
+        <div id="map"></div>
+        <div class="hint">
+          Tip: If you open this file directly in a browser and it fails to load Maps, serve it locally
+          (example: <code>python -m http.server 5173</code>) and then open
+          <code>http://localhost:5173</code>.
+        </div>
+      </main>
+    </div>
+
+    <script>
+      // --- App state ---
+      let map;
+      let infoWindow;
+      let lastLoadedFeatureCount = 0;
+
+      const el = (id) => document.getElementById(id);
+      const statusEl = el("status");
+
+      function setStatus(message, kind = "ok") {
+        statusEl.textContent = message;
+        statusEl.classList.remove("ok", "err");
+        statusEl.classList.add(kind);
+      }
+
+      function safeJsonParse(text) {
+        try {
+          return { ok: true, value: JSON.parse(text) };
+        } catch (e) {
+          return { ok: false, error: e };
+        }
+      }
+
+      function normalizeGeoJson(obj) {
+        // Google Maps data layer expects valid GeoJSON objects.
+        // We accept:
+        // - FeatureCollection
+        // - Feature
+        // - Geometry (wrap it into a Feature)
+        if (!obj || typeof obj !== "object") return null;
+        if (obj.type === "FeatureCollection") return obj;
+        if (obj.type === "Feature") return { type: "FeatureCollection", features: [obj] };
+        if (typeof obj.type === "string" && obj.coordinates) {
+          return {
+            type: "FeatureCollection",
+            features: [{ type: "Feature", properties: {}, geometry: obj }],
+          };
+        }
+        return null;
+      }
+
+      function clearMapData() {
+        if (!map) return;
+        map.data.forEach((feature) => map.data.remove(feature));
+        lastLoadedFeatureCount = 0;
+      }
+
+      function fitToData() {
+        const bounds = new google.maps.LatLngBounds();
+        let hasAny = false;
+        map.data.forEach((feature) => {
+          feature.getGeometry().forEachLatLng((latLng) => {
+            bounds.extend(latLng);
+            hasAny = true;
+          });
+        });
+        if (hasAny) map.fitBounds(bounds);
+      }
+
+      function loadGeoJsonToMap(geojsonText) {
+        const parsed = safeJsonParse(geojsonText);
+        if (!parsed.ok) {
+          setStatus(`Invalid JSON: ${parsed.error.message}`, "err");
+          return;
+        }
+
+        const normalized = normalizeGeoJson(parsed.value);
+        if (!normalized) {
+          setStatus(
+            `Unsupported GeoJSON. Provide a FeatureCollection/Feature/Geometry. Got: ${parsed.value?.type ?? "unknown"}`,
+            "err"
+          );
+          return;
+        }
+
+        clearMapData();
+
+        // addGeoJson returns an array of added features
+        const features = map.data.addGeoJson(normalized, { idPropertyName: "id" });
+        lastLoadedFeatureCount = features.length;
+
+        if (features.length === 0) {
+          setStatus("Loaded 0 features (GeoJSON may be empty).", "err");
+          return;
+        }
+
+        fitToData();
+        setStatus(`Loaded ${features.length} feature(s). Click a feature to inspect properties.`, "ok");
+      }
+
+      function setDefaultStyling() {
+        map.data.setStyle((feature) => {
+          const fillColor =
+            feature.getProperty("fill") ||
+            feature.getProperty("fillColor") ||
+            feature.getProperty("color") ||
+            "#6aa9ff";
+          const strokeColor =
+            feature.getProperty("stroke") ||
+            feature.getProperty("strokeColor") ||
+            feature.getProperty("color") ||
+            "#a9c7ff";
+          const strokeWeight = Number(feature.getProperty("strokeWidth") ?? 2);
+          const fillOpacity = Number(feature.getProperty("fillOpacity") ?? 0.25);
+          return {
+            fillColor,
+            fillOpacity: isFinite(fillOpacity) ? fillOpacity : 0.25,
+            strokeColor,
+            strokeWeight: isFinite(strokeWeight) ? strokeWeight : 2,
+            clickable: true,
+          };
+        });
+      }
+
+      function initUi() {
+        el("loadBtn").addEventListener("click", () => {
+          const text = el("geojson").value.trim();
+          if (!text) {
+            setStatus("Paste GeoJSON or choose a file first.", "err");
+            return;
+          }
+          loadGeoJsonToMap(text);
+        });
+
+        el("sampleBtn").addEventListener("click", () => {
+          el("geojson").value = JSON.stringify(
+            {
+              type: "FeatureCollection",
+              features: [
+                {
+                  type: "Feature",
+                  properties: { name: "Hanoi (point)", color: "#6aa9ff" },
+                  geometry: { type: "Point", coordinates: [105.83416, 21.027764] },
+                },
+                {
+                  type: "Feature",
+                  properties: {
+                    name: "Simple polygon (around Hoan Kiem area)",
+                    fillColor: "#6affb3",
+                    fillOpacity: 0.2,
+                    strokeColor: "#6affb3",
+                    strokeWidth: 2,
+                  },
+                  geometry: {
+                    type: "Polygon",
+                    coordinates: [
+                      [
+                        [105.8502, 21.0329],
+                        [105.857, 21.0308],
+                        [105.856, 21.0255],
+                        [105.8489, 21.0266],
+                        [105.8502, 21.0329],
+                      ],
+                    ],
+                  },
+                },
+              ],
+            },
+            null,
+            2
+          );
+          setStatus("Inserted sample GeoJSON. Click “Load on map”.", "ok");
+        });
+
+        el("clearBtn").addEventListener("click", () => {
+          clearMapData();
+          infoWindow?.close();
+          setStatus("Cleared map data.", "ok");
+        });
+
+        el("file").addEventListener("change", async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const text = await file.text();
+          el("geojson").value = text;
+          setStatus(`Loaded file "${file.name}" into editor. Click “Load on map”.`, "ok");
+        });
+      }
+
+      // Called by Google Maps once script loads
+      window.initMap = function initMap() {
+        map = new google.maps.Map(document.getElementById("map"), {
+          center: { lat: 16.047079, lng: 108.20623 }, // VN-ish default (Da Nang)
+          zoom: 6,
+          mapTypeControl: true,
+          streetViewControl: false,
+          fullscreenControl: true,
+        });
+
+        infoWindow = new google.maps.InfoWindow();
+        setDefaultStyling();
+        initUi();
+
+        map.data.addListener("click", (event) => {
+          const props = {};
+          event.feature.forEachProperty((value, key) => {
+            props[key] = value;
+          });
+
+          const name = props.name ? String(props.name) : "Feature";
+          const pretty = JSON.stringify(props, null, 2);
+          const content = `
+            <div style="font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; max-width: 360px;">
+              <div style="font-weight: 700; margin-bottom: 6px;">${escapeHtml(name)}</div>
+              <pre style="margin:0; white-space: pre-wrap; word-break: break-word; font-size: 12px;">${escapeHtml(
+                pretty
+              )}</pre>
+            </div>
+          `;
+
+          infoWindow.setContent(content);
+          infoWindow.setPosition(event.latLng);
+          infoWindow.open({ map });
+        });
+
+        setStatus("Map ready. Load GeoJSON from the left panel.", "ok");
+      };
+
+      function escapeHtml(str) {
+        return String(str)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+      }
+    </script>
+
+    <!--
+      1) Get an API key: https://developers.google.com/maps/documentation/javascript/get-api-key
+      2) Enable "Maps JavaScript API" in Google Cloud Console
+      3) Replace YOUR_GOOGLE_MAPS_API_KEY below
+    -->
+    <script
+      async
+      defer
+      src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initMap"
+    ></script>
+  </body>
+</html>
+

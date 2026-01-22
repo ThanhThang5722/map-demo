@@ -1,0 +1,75 @@
+{
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "properties": {
+          "id": 1,
+          "name": "Trường ĐH Công nghệ Thông tin (Lễ Ra Quân)",
+          "type": "hq",
+          "icon": "home",
+          "color": "#2980b9"
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [106.803, 10.870]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "id": 2,
+          "name": "Xã Krong, Huyện Kbang, Gia Lai",
+          "type": "volunteer_site",
+          "icon": "heart",
+          "color": "#27ae60"
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [108.615, 14.168]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "id": 3,
+          "name": "Xã Đắk Wil, Huyện Cư Jút, Đắk Nông",
+          "type": "volunteer_site",
+          "icon": "star",
+          "color": "#f1c40f"
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [107.728, 12.839]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "id": 4,
+          "name": "Xã Tập Ngãi, Huyện Tiểu Cần, Trà Vinh",
+          "type": "volunteer_site",
+          "icon": "flag",
+          "color": "#e67e22"
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [106.182, 9.885]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "id": 5,
+          "name": "Mái ấm Thạnh Lộc, Quận 12, TP.HCM",
+          "type": "shelter",
+          "icon": "gift",
+          "color": "#8e44ad"
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [106.685, 10.873]
+        }
+      }
+    ]
+  }
